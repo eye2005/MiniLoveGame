@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catch the Hearts 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 50%, #6c5b7b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .game-container {
+            text-align: center;
+            color: white;
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+            background: linear-gradient(45deg, #fff, #ffb3d9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .instructions {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            background: linear-gradient(135deg, #ffeaa7 0%, #ff6b9d 100%);
+            border-radius: 25px;
+            padding: 15px 30px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 10px 40px rgba(255, 107, 157, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3), inset 0 0 30px rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .basket {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 10px 10px 40px 40px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .basket::before {
+            content: '🎁';
+            font-size: 2em;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            cursor: pointer;
+            animation: fall linear;
+            user-select: none;
+        }
+
+        @keyframes fall {
+            to {
+                top: 100%;
+            }
+        }
+
+        .heart:hover {
+            transform: scale(1.2);
+        }
+
+        .message-reveal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message-content {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 40px;
+            border-radius: 30px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideUp 0.6s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .message-content h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .message-content p {
+            font-size: 1.3em;
+            line-height: 1.6;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .hearts-animation {
+            font-size: 3em;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .start-btn, .play-again-btn {
+            background: white;
+            color: #764ba2;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .start-btn:hover, .play-again-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .game-over h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="start-screen" id="startScreen">
+            <h1>💕 Catch the Hearts 💕</h1>
+            <p class="instructions">Move the basket to catch 15 hearts<br>and unlock your special birthday message!</p>
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+
+        <div id="gamePlay" style="display: none;">
+            <h1>💕 Catch the Hearts 💕</h1>
+            <div class="score-board">
+                Hearts: <span id="score">0</span> / 15
+            </div>
+            <div class="game-area" id="gameArea">
+                <div class="basket" id="basket"></div>
+            </div>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2>Time's Up! 😢</h2>
+            <p>You caught <span id="finalScore">0</span> hearts</p>
+            <button class="play-again-btn" onclick="resetGame()">Try Again</button>
+        </div>
+    </div>
+
+    <div class="message-reveal" id="messageReveal">
+        <div class="message-content">
+            <h2>🎉 Happy Birthday My Love! 🎉</h2>
+            <div class="hearts-animation">💖✨💖</div>
+            <p>To the person who makes every day brighter and every moment sweeter - Happy Birthday! You mean the world to me, and I'm so grateful for every laugh, every adventure, and every memory we share.</p>
+            <p style="font-size: 1.5em; margin-top: 20px;">Here's to celebrating YOU today! 🎂💕</p>
+            <button class="play-again-btn" onclick="closeMessage()">Close</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let gameActive = false;
+        let heartInterval;
+        let gameTimer;
+        const basket = document.getElementById('basket');
+        const gameArea = document.getElementById('gameArea');
+        const scoreDisplay = document.getElementById('score');
+        const TARGET_SCORE = 15;
+        const GAME_DURATION = 45000; // 45 seconds
+
+        // Move basket with mouse
+        gameArea.addEventListener('mousemove', (e) => {
+            if (!gameActive) return;
+            const rect = gameArea.getBoundingClientRect();
+            let x = e.clientX - rect.left - basket.offsetWidth / 2;
+            x = Math.max(0, Math.min(x, gameArea.offsetWidth - basket.offsetWidth));
+            basket.style.left = x + 'px';
+        });
+
+        // Move basket with touch
+        gameArea.addEventListener('touchmove', (e) => {
+            if (!gameActive) return;
+            e.preventDefault();
+            const rect = gameArea.getBoundingClientRect();
+            let x = e.touches[0].clientX - rect.left - basket.offsetWidth / 2;
+            x = Math.max(0, Math.min(x, gameArea.offsetWidth - basket.offsetWidth));
+            basket.style.left = x + 'px';
+        });
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gamePlay').style.display = 'block';
+            document.getElementById('gameOver').style.display = 'none';
+            score = 0;
+            scoreDisplay.textContent = score;
+            gameActive = true;
+            basket.style.left = '50%';
+            basket.style.transform = 'translateX(-50%)';
+            
+            // Start spawning hearts
+            heartInterval = setInterval(createHeart, 800);
+            
+            // End game after duration
+            gameTimer = setTimeout(endGame, GAME_DURATION);
+        }
+
+        function createHeart() {
+            if (!gameActive) return;
+            
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = ['❤️', '💕', '💖', '💗', '💓', '💝'][Math.floor(Math.random() * 6)];
+            heart.style.left = Math.random() * (gameArea.offsetWidth - 40) + 'px';
+            heart.style.top = '-50px';
+            
+            const duration = 3000 + Math.random() * 2000;
+            heart.style.animationDuration = duration + 'ms';
+            
+            gameArea.appendChild(heart);
+            
+            // Check for collision
+            const fallInterval = setInterval(() => {
+                if (!gameActive || !heart.parentElement) {
+                    clearInterval(fallInterval);
+                    return;
+                }
+                
+                if (checkCollision(heart, basket)) {
+                    score++;
+                    scoreDisplay.textContent = score;
+                    heart.remove();
+                    clearInterval(fallInterval);
+                    
+                    // Check win condition
+                    if (score >= TARGET_SCORE) {
+                        winGame();
+                    }
+                }
+                
+                // Remove if fell past bottom
+                if (parseInt(heart.style.top) > gameArea.offsetHeight) {
+                    heart.remove();
+                    clearInterval(fallInterval);
+                }
+            }, 50);
+            
+            // Cleanup after animation
+            setTimeout(() => {
+                if (heart.parentElement) {
+                    heart.remove();
+                }
+            }, duration);
+        }
+
+        function checkCollision(heart, basket) {
+            const heartRect = heart.getBoundingClientRect();
+            const basketRect = basket.getBoundingClientRect();
+            
+            return !(heartRect.right < basketRect.left || 
+                     heartRect.left > basketRect.right || 
+                     heartRect.bottom < basketRect.top || 
+                     heartRect.top > basketRect.bottom);
+        }
+
+        function winGame() {
+            gameActive = false;
+            clearInterval(heartInterval);
+            clearTimeout(gameTimer);
+            
+            // Clear all hearts
+            document.querySelectorAll('.heart').forEach(h => h.remove());
+            
+            // Show message
+            setTimeout(() => {
+                document.getElementById('messageReveal').style.display = 'flex';
+            }, 500);
+        }
+
+        function endGame() {
+            if (score >= TARGET_SCORE) return; // Already won
+            
+            gameActive = false;
+            clearInterval(heartInterval);
+            
+            // Clear all hearts
+            document.querySelectorAll('.heart').forEach(h => h.remove());
+            
+            document.getElementById('gamePlay').style.display = 'none';
+            document.getElementById('gameOver').style.display = 'block';
+            document.getElementById('finalScore').textContent = score;
+        }
+
+        function resetGame() {
+            startGame();
+        }
+
+        function closeMessage() {
+            document.getElementById('messageReveal').style.display = 'none';
+            document.getElementById('gamePlay').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
